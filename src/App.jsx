@@ -1250,8 +1250,12 @@ export default function App({ mode = 'stick' }) {
               { handle: 't', x: el.x + el.w / 2, y: el.y }, { handle: 'b', x: el.x + el.w / 2, y: el.y + el.h },
               { handle: 'l', x: el.x, y: el.y + el.h / 2 }, { handle: 'r', x: el.x + el.w, y: el.y + el.h / 2 },
             ];
+            // Test the raw pointer: snapping it first lands every grab on a small pin
+            // onto a handle. Cap the radius so the pin's body stays draggable.
+            const raw = screenToWorld(sx, sy, pan, zoom);
+            const rectThreshold = Math.min(handleThreshold, Math.min(el.w, el.h) / 4);
             for (const c of pts) {
-              if (Math.hypot(world.x - c.x, world.y - c.y) < handleThreshold) { setResizeState(makeRectResize(c.handle)); return; }
+              if (Math.hypot(raw.x - c.x, raw.y - c.y) < rectThreshold) { setResizeState(makeRectResize(c.handle)); return; }
             }
           }
         }
